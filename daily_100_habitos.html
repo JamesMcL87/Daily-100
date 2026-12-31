@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily 100 — HabitOS</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#0B0D10',
+            surface: '#12151A',
+            surfaceHover: '#181C23',
+            borderSubtle: '#222731',
+            accent: {
+              DEFAULT: '#10B981', // muted emerald
+              soft: 'rgba(16, 185, 129, 0.12)',
+              ring: 'rgba(16, 185, 129, 0.35)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0D10;
+      color: #E5E7EB;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0D10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222731;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #323947;
+    }
+    /* Progress ring smooth transition */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    /* Subtle check animation */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0.6; }
+      60% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .check-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- App Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- Top Header: Brand, Date Navigation, Stats Badge -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-borderSubtle">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-surface border border-borderSubtle flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight text-white flex items-center gap-2">
+            Daily 100
+            <span class="text-[11px] font-mono font-normal px-1.5 py-0.5 rounded bg-surface border border-borderSubtle text-zinc-400">HabitOS</span>
+          </h1>
+          <p class="text-xs text-zinc-500">Utilitarian daily execution tracker</p>
+        </div>
+      </div>
+
+      <!-- Date Navigation -->
+      <div class="flex items-center justify-between sm:justify-end gap-2 bg-surface border border-borderSubtle rounded-lg p-1">
+        <button id="prevDayBtn" title="Previous Day" class="p-2 rounded-md text-zinc-400 hover:text-white hover:bg-surfaceHover transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="flex flex-col items-center px-3 min-w-[140px]">
+          <span id="currentDateLabel" class="text-sm font-medium text-zinc-100">Today</span>
+          <span id="currentDateSub" class="text-[11px] font-mono text-zinc-500">2026-12-31</span>
+        </div>
+        <button id="nextDayBtn" title="Next Day" class="p-2 rounded-md text-zinc-400 hover:text-white hover:bg-surfaceHover transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button id="todayBtn" class="ml-1 px-2.5 py-1.5 text-xs font-medium rounded-md text-zinc-300 bg-surfaceHover hover:bg-zinc-700/60 border border-borderSubtle transition-colors">
+          Today
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Overview: Score Ring + Gamification Metrics -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-4 my-6">
+      <!-- Left: Progress Ring Card -->
+      <div class="md:col-span-5 bg-surface border border-borderSubtle rounded-xl p-5 flex items-center gap-5">
+        <div class="relative w-28 h-28 flex-shrink-0">
+          <svg class="w-full h-full" viewBox="0 0 120 120">
+            <!-- Background Track -->
+            <circle cx="60" cy="60" r="50" stroke="#1E232B" stroke-width="9" fill="none" />
+            <!-- Progress Arc -->
+            <circle id="progressRing" class="progress-ring-circle" cx="60" cy="60" r="50" stroke="#10B981" stroke-width="9" stroke-linecap="round" fill="none" stroke-dasharray="314.159" stroke-dashoffset="314.159" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="ringPercent" class="text-2xl font-mono font-semibold text-white tracking-tight">0%</span>
+            <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Target</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1 min-w-0">
+          <span class="text-xs uppercase tracking-wider font-mono text-zinc-500">Daily Score</span>
+          <div class="flex items-baseline gap-1.5">
+            <span id="todayScore" class="text-3xl font-mono font-bold text-white">0</span>
+            <span id="possibleScoreLabel" class="text-sm font-mono text-zinc-500">/ 100 pts</span>
+          </div>
+          <div id="statusBadge" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/60 w-fit">
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+            Target: 100 pts
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Streak, Level/XP & 14-Day Trend -->
+      <div class="md:col-span-7 bg-surface border border-borderSubtle rounded-xl p-5 flex flex-col justify-between gap-4">
+        <div class="grid grid-cols-3 gap-3">
+          <!-- Streak -->
+          <div class="bg-canvas/60 border border-borderSubtle rounded-lg p-3">
+            <div class="text-[11px] text-zinc-500 font-mono uppercase">Streak (≥80)</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="streakCount" class="text-xl font-mono font-semibold text-white">0</span>
+              <span class="text-xs text-zinc-500">days</span>
+            </div>
+          </div>
+          <!-- Level / XP -->
+          <div class="bg-canvas/60 border border-borderSubtle rounded-lg p-3">
+            <div class="text-[11px] text-zinc-500 font-mono uppercase">Level</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="userLevel" class="text-xl font-mono font-semibold text-emerald-400">Lvl 1</span>
+              <span id="xpSubtext" class="text-[11px] font-mono text-zinc-500 truncate">0 XP</span>
+            </div>
+          </div>
+          <!-- Perfect Days -->
+          <div class="bg-canvas/60 border border-borderSubtle rounded-lg p-3">
+            <div class="text-[11px] text-zinc-500 font-mono uppercase">100pt Days</div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="perfectDaysCount" class="text-xl font-mono font-semibold text-white">0</span>
+              <span class="text-xs text-zinc-500">total</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 14-Day Bar Chart -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 mb-2">
+            <span>Last 14 Days</span>
+            <span>Ref: 100 pts</span>
+          </div>
+          <div id="miniChart" class="relative h-14 flex items-end gap-1.5 pt-2 border-t border-dashed border-zinc-700/70">
+            <!-- Dynamically populated bars -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Bar: Habit Weight Alert + Add Habit Button -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div id="weightStatusBar" class="flex items-center gap-2 text-xs font-mono text-zinc-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Total habit weight: <strong class="text-zinc-200">100 pts</strong> (balanced)</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="rebalanceBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-colors">
+          Rebalance to 100
+        </button>
+        <button id="openAddModalBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Add Habit
+        </button>
+      </div>
+    </div>
+
+    <!-- Habit Categories List -->
+    <main id="habitsContainer" class="space-y-4">
+      <!-- Dynamically populated category cards -->
+    </main>
+
+    <!-- Footer Utility Bar -->
+    <footer class="mt-10 pt-5 border-t border-borderSubtle flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <div class="flex items-center gap-2 font-mono">
+        <span>Data stored locally in browser</span>
+        <span class="text-zinc-700">•</span>
+        <span id="xpProgressText">0 / 1,000 XP to next level</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="exportBtn" class="px-3 py-1.5 rounded-md bg-surface hover:bg-surfaceHover border border-borderSubtle text-zinc-300 transition-colors">
+          Export JSON
+        </button>
+        <label class="px-3 py-1.5 rounded-md bg-surface hover:bg-surfaceHover border border-borderSubtle text-zinc-300 transition-colors cursor-pointer">
+          Import JSON
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="resetTodayBtn" class="px-3 py-1.5 rounded-md bg-surface hover:bg-red-950/40 border border-borderSubtle hover:border-red-900/60 text-zinc-400 hover:text-red-400 transition-colors">
+          Reset Today
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Habit Modal -->
+  <div id="habitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md bg-surface border border-borderSubtle rounded-xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-borderSubtle">
+        <h2 id="modalTitle" class="text-sm font-semibold text-white">Add New Habit</h2>
+        <button id="closeModalBtn" class="text-zinc-500 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="habitForm" class="p-5 space-y-4">
+        <input type="hidden" id="editHabitId" />
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Habit Name</label>
+          <input id="habitNameInput" type="text" required placeholder="e.g., Cold Shower (2 mins)" class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Details / Sub-items (optional)</label>
+          <input id="habitDescInput" type="text" placeholder="e.g., Breathwork or specific protocol" class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Category</label>
+            <select id="habitCategoryInput" class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="Supplements">Supplements</option>
+              <option value="Hydration">Hydration</option>
+              <option value="Exercise">Exercise</option>
+              <option value="Nutrition & Fasting">Nutrition & Fasting</option>
+              <option value="Recovery & Routine">Recovery & Routine</option>
+              <option value="Mindset & Focus">Mindset & Focus</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Point Value</label>
+            <input id="habitPointsInput" type="number" min="1" max="100" required value="5" class="w-full px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-sm font-mono text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Day-of-week schedule selector -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Schedule (Days of Week)</label>
+          <div class="grid grid-cols-7 gap-1.5" id="habitDaysSelector">
+            <label class="cursor-pointer"><input type="checkbox" value="1" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Mon</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="2" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Tue</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="3" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Wed</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="4" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Thu</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="5" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Fri</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="6" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Sat</span></label>
+            <label class="cursor-pointer"><input type="checkbox" value="0" class="peer hidden" checked /><span class="block text-center py-1.5 rounded-md text-[11px] font-mono border border-borderSubtle bg-canvas text-zinc-400 peer-checked:bg-emerald-500/20 peer-checked:text-emerald-300 peer-checked:border-emerald-500/40 transition-colors">Sun</span></label>
+          </div>
+        </div>
+
+        <!-- Live Total Weight Preview -->
+        <div id="modalWeightPreview" class="px-3 py-2 rounded-lg bg-canvas border border-borderSubtle text-xs font-mono text-zinc-400 flex items-center justify-between">
+          <span id="modalPreviewLabel">Selected day possible total:</span>
+          <span id="modalProjectedTotal" class="font-semibold text-white">105 pts</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-surfaceHover transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+            Save Habit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation / Notification Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-surface border border-borderSubtle shadow-xl text-xs font-mono text-zinc-200 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Saved</span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * DAILY 100 — HabitOS State & Architecture
+     *************************************************************************/
+    const STORAGE_KEY = 'daily100_habitos_v14';
+    const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]; // 0 = Sun, 1 = Mon ... 6 = Sat
+    const DAY_LABELS = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
+    const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+    // Default seed data: single unified records so day badges are accurate
+    // Supplements & Hydration are every day. Fasting & No Alcohol are Sun–Thu.
+    // Tue/Thu Routine is Tue/Thu. Walk with Alfie is Sun/Mon/Wed.
+    const DEFAULT_HABITS = [
+      {
+        id: 'supp-morning',
+        name: 'Morning Supplements',
+        description: 'Creatine, 2000 IU Vitamin D, Halolaj',
+        category: 'Supplements',
+        points: 10,
+        days: [0, 1, 2, 3, 4, 5, 6]
+      },
+      {
+        id: 'supp-evening-mag',
+        name: 'Evening Supplement (Magnesium)',
+        description: 'Magnesium Bisglycinate',
+        category: 'Supplements',
+        points: 5,
+        days: [0, 1, 2, 3, 4, 5, 6]
+      },
+      {
+        id: 'hyd-bottle-1',
+        name: '1st bottle of water',
+        description: 'First daily bottle completed',
+        category: 'Hydration',
+        points: 10,
+        days: [0, 1, 2, 3, 4, 5, 6]
+      },
+      {
+        id: 'hyd-bottle-2',
+        name: '2nd bottle of water',
+        description: 'Second daily bottle completed',
+        category: 'Hydration',
+        points: 10,
+        days: [0, 1, 2, 3, 4, 5, 6]
+      },
+      {
+        id: 'ex-tue-thu',
+        name: 'Tue/Thu Routine (09:00–10:00)',
+        description: "Quality/Aerobic Run & Upper-Body/Core Compound Lifts (Barbell Bench, Dumbbell Rows, Farmer's Walks)",
+        category: 'Exercise',
+        points: 35,
+        days: [2, 4]
+      },
+      {
+        id: 'ex-alfie',
+        name: 'Walk with Alfie',
+        description: 'Daily active walk every weekday',
+        category: 'Exercise',
+        points: 20,
+        days: [1, 2, 3, 4, 5] // Mon–Fri
+      },
+      {
+        id: 'nut-fasting',
+        name: '16:8 Fasting Window (11:00–19:00)',
+        description: 'Stick to the 8-hour eating window',
+        category: 'Nutrition & Fasting',
+        points: 10,
+        days: [0, 1, 2, 3, 4]
+      },
+      {
+        id: 'rec-no-alcohol',
+        name: 'No Alcohol',
+        description: 'Zero alcohol Sunday through Thursday',
+        category: 'Recovery & Routine',
+        points: 20,
+        days: [0, 1, 2, 3, 4]
+      },
+      {
+        id: 'rec-psoriasis-cream',
+        name: 'Psoriasis Cream',
+        description: 'Apply 3 times a week',
+        category: 'Recovery & Routine',
+        points: 5,
+        days: [1, 3, 5] // Mon, Wed, Fri
+      }
+    ];
+
+    const CATEGORY_ORDER = [
+      'Supplements',
+      'Hydration',
+      'Exercise',
+      'Nutrition & Fasting',
+      'Recovery & Routine',
+      'Mindset & Focus'
+    ];
+
+    // App State
+    let state = {
+      habits: [],
+      logs: {}, // { 'YYYY-MM-DD': { [habitId]: true } }
+      selectedDate: getLocalDateString(new Date())
+    };
+
+    /*************************************************************************
+     * Utility Functions
+     *************************************************************************/
+    function getLocalDateString(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function shiftDate(dateStr, deltaDays) {
+      const dt = parseLocalDate(dateStr);
+      dt.setDate(dt.getDate() + deltaDays);
+      return getLocalDateString(dt);
+    }
+
+    function formatDisplayDate(dateStr) {
+      const todayStr = getLocalDateString(new Date());
+      const yesterdayStr = shiftDate(todayStr, -1);
+      const tomorrowStr = shiftDate(todayStr, 1);
+      const dt = parseLocalDate(dateStr);
+      const weekdayShort = dt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+      if (dateStr === todayStr) return `Today — ${dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      if (dateStr === yesterdayStr) return `Yesterday — ${dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      if (dateStr === tomorrowStr) return `Tomorrow — ${dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+
+      return weekdayShort;
+    }
+
+    function getDayOfWeek(dateStr) {
+      return parseLocalDate(dateStr).getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+    }
+
+    function isHabitScheduledForDate(habit, dateStr) {
+      const days = Array.isArray(habit.days) && habit.days.length > 0 ? habit.days : ALL_DAYS;
+      return days.includes(getDayOfWeek(dateStr));
+    }
+
+    function getHabitsForDate(dateStr) {
+      return state.habits.filter(h => isHabitScheduledForDate(h, dateStr));
+    }
+
+    function formatDaysBadge(days) {
+      const normalized = Array.isArray(days) && days.length > 0 ? days : ALL_DAYS;
+      if (normalized.length === 7) return '';
+      const ordered = DAY_ORDER.filter(d => normalized.includes(d)).map(d => DAY_LABELS[d]);
+      return ordered.join(' / ');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.habits = Array.isArray(parsed.habits) && parsed.habits.length
+            ? parsed.habits.map(h => ({ ...h, days: Array.isArray(h.days) && h.days.length ? h.days : ALL_DAYS }))
+            : structuredClone(DEFAULT_HABITS);
+          state.logs = parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {};
+        } else {
+          // Version check: preserve old logs if migrating from v13..v1, load new v14 seed habits
+          const legacyRaw =
+            localStorage.getItem('daily100_habitos_v13') ||
+            localStorage.getItem('daily100_habitos_v12') ||
+            localStorage.getItem('daily100_habitos_v11') ||
+            localStorage.getItem('daily100_habitos_v10') ||
+            localStorage.getItem('daily100_habitos_v9') ||
+            localStorage.getItem('daily100_habitos_v8') ||
+            localStorage.getItem('daily100_habitos_v7') ||
+            localStorage.getItem('daily100_habitos_v6') ||
+            localStorage.getItem('daily100_habitos_v5') ||
+            localStorage.getItem('daily100_habitos_v4') ||
+            localStorage.getItem('daily100_habitos_v3') ||
+            localStorage.getItem('daily100_habitos_v2') ||
+            localStorage.getItem('daily100_habitos_v1');
+          let migratedLogs = {};
+          if (legacyRaw) {
+            try {
+              const legacyParsed = JSON.parse(legacyRaw);
+              if (legacyParsed.logs && typeof legacyParsed.logs === 'object') {
+                migratedLogs = legacyParsed.logs;
+              }
+            } catch (_) {}
+          }
+          state.habits = structuredClone(DEFAULT_HABITS);
+          state.logs = migratedLogs;
+          saveState();
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        state.habits = structuredClone(DEFAULT_HABITS);
+        state.logs = {};
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 14,
+          habits: state.habits,
+          logs: state.logs
+        }));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /**
+     * Auto-calculates each scheduled habit's effective point value for a given day
+     * so that every day always totals exactly 100 points based on relative weights.
+     */
+    function getNormalizedPointsMap(dateStr = state.selectedDate) {
+      const scheduled = getHabitsForDate(dateStr);
+      const map = {};
+      if (scheduled.length === 0) return map;
+
+      const rawTotal = scheduled.reduce((sum, h) => sum + Math.max(0, Number(h.points || 0)), 0);
+      if (rawTotal === 0) return map;
+
+      let running = 0;
+      scheduled.forEach(h => {
+        const scaled = Math.max(1, Math.round((Number(h.points || 0) / rawTotal) * 100));
+        map[h.id] = scaled;
+        running += scaled;
+      });
+
+      const diff = 100 - running;
+      if (diff !== 0) {
+        const largest = scheduled.reduce((a, b) => (map[a.id] >= map[b.id] ? a : b));
+        map[largest.id] = Math.max(1, map[largest.id] + diff);
+      }
+      return map;
+    }
+
+    function getTotalPossiblePoints(dateStr = state.selectedDate) {
+      return getHabitsForDate(dateStr).length > 0 ? 100 : 0;
+    }
+
+    function getScoreForDate(dateStr) {
+      const dayLog = state.logs[dateStr] || {};
+      const ptsMap = getNormalizedPointsMap(dateStr);
+      return getHabitsForDate(dateStr).reduce((sum, h) => sum + (dayLog[h.id] ? (ptsMap[h.id] || 0) : 0), 0);
+    }
+
+    function computeGamificationStats() {
+      const todayStr = getLocalDateString(new Date());
+      let lifetimeXP = 0;
+      let perfectDays = 0;
+
+      // Aggregate across all recorded days
+      Object.keys(state.logs).forEach(dateStr => {
+        const s = getScoreForDate(dateStr);
+        lifetimeXP += s;
+        if (s >= 100) perfectDays += 1;
+      });
+
+      const level = Math.floor(lifetimeXP / 1000) + 1;
+      const xpInLevel = lifetimeXP % 1000;
+
+      // Calculate streak (>= 80 pts) walking backward from today or yesterday
+      let streak = 0;
+      let cursor = todayStr;
+      if (getScoreForDate(cursor) < 80) {
+        cursor = shiftDate(cursor, -1);
+      }
+      while (getScoreForDate(cursor) >= 80) {
+        streak += 1;
+        cursor = shiftDate(cursor, -1);
+      }
+
+      return { lifetimeXP, level, xpInLevel, perfectDays, streak };
+    }
+
+    /*************************************************************************
+     * Rendering Functions
+     *************************************************************************/
+    function renderAll() {
+      renderHeader();
+      renderScoreRing();
+      renderGamification();
+      renderWeightStatus();
+      renderHabits();
+    }
+
+    function renderHeader() {
+      document.getElementById('currentDateLabel').textContent = formatDisplayDate(state.selectedDate);
+      document.getElementById('currentDateSub').textContent = state.selectedDate;
+    }
+
+    function renderScoreRing() {
+      const score = getScoreForDate(state.selectedDate);
+      const possible = getTotalPossiblePoints();
+      const target = 100;
+      const pct = Math.min(100, Math.round((score / target) * 100));
+
+      const ring = document.getElementById('progressRing');
+      const circumference = 2 * Math.PI * 50; // r=50
+      const offset = circumference - (pct / 100) * circumference;
+      ring.style.strokeDashoffset = offset;
+
+      document.getElementById('ringPercent').textContent = `${pct}%`;
+      document.getElementById('todayScore').textContent = score;
+      document.getElementById('possibleScoreLabel').textContent = `/ ${possible} pts`;
+
+      const badge = document.getElementById('statusBadge');
+      if (score >= 100) {
+        ring.setAttribute('stroke', '#10B981');
+        badge.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 w-fit';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Perfect Day Achieved`;
+      } else if (score >= 80) {
+        ring.setAttribute('stroke', '#10B981');
+        badge.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Strong Day (${100 - score} to go)`;
+      } else {
+        ring.setAttribute('stroke', score > 0 ? '#34D399' : '#2E3643');
+        badge.className = 'mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800/80 text-zinc-300 border border-zinc-700/60 w-fit';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>Target: 100 pts`;
+      }
+    }
+
+    function renderGamification() {
+      const { lifetimeXP, level, xpInLevel, perfectDays, streak } = computeGamificationStats();
+
+      document.getElementById('streakCount').textContent = streak;
+      document.getElementById('userLevel').textContent = `Lvl ${level}`;
+      document.getElementById('xpSubtext').textContent = `${lifetimeXP.toLocaleString()} XP`;
+      document.getElementById('perfectDaysCount').textContent = perfectDays;
+      document.getElementById('xpProgressText').textContent = `${xpInLevel.toLocaleString()} / 1,000 XP to Lvl ${level + 1}`;
+
+      // 14-day bar chart ending on selectedDate
+      const chart = document.getElementById('miniChart');
+      chart.innerHTML = '';
+      for (let i = 13; i >= 0; i--) {
+        const dStr = shiftDate(state.selectedDate, -i);
+        const s = getScoreForDate(dStr);
+        const heightPct = Math.min(100, Math.max(6, s));
+        const isSelected = dStr === state.selectedDate;
+        const barColor = s >= 100
+          ? 'bg-emerald-400'
+          : s >= 80
+            ? 'bg-emerald-600/80'
+            : s > 0
+              ? 'bg-emerald-900/80'
+              : 'bg-zinc-800/70';
+
+        const barWrap = document.createElement('button');
+        barWrap.type = 'button';
+        barWrap.title = `${dStr}: ${s} pts`;
+        barWrap.className = `flex-1 h-full flex items-end group focus:outline-none`;
+        barWrap.onclick = () => {
+          state.selectedDate = dStr;
+          renderAll();
+        };
+
+        const bar = document.createElement('div');
+        bar.className = `w-full rounded-sm transition-all duration-300 ${barColor} ${isSelected ? 'ring-1 ring-white/80' : 'opacity-85 group-hover:opacity-100'}`;
+        bar.style.height = `${s === 0 ? 4 : heightPct}%`;
+
+        barWrap.appendChild(bar);
+        chart.appendChild(barWrap);
+      }
+    }
+
+    function renderWeightStatus() {
+      const scheduled = getHabitsForDate(state.selectedDate);
+      const dayName = parseLocalDate(state.selectedDate).toLocaleDateString('en-US', { weekday: 'long' });
+      const bar = document.getElementById('weightStatusBar');
+      const rebalanceBtn = document.getElementById('rebalanceBtn');
+
+      if (scheduled.length === 0) {
+        bar.innerHTML = `<span class="w-2 h-2 rounded-full bg-zinc-500"></span><span>${dayName}: <strong class="text-zinc-300">No habits scheduled</strong></span>`;
+      } else {
+        bar.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${dayName} habit weight: <strong class="text-zinc-200">100 pts</strong> (auto-calculated)</span>`;
+      }
+      rebalanceBtn.classList.add('hidden');
+    }
+
+    function renderHabits() {
+      const container = document.getElementById('habitsContainer');
+      container.innerHTML = '';
+
+      const dayLog = state.logs[state.selectedDate] || {};
+      const scheduledHabits = getHabitsForDate(state.selectedDate);
+      const ptsMap = getNormalizedPointsMap(state.selectedDate);
+
+      // Group habits by category
+      const grouped = {};
+      scheduledHabits.forEach(h => {
+        if (!grouped[h.category]) grouped[h.category] = [];
+        grouped[h.category].push(h);
+      });
+
+      const categories = Object.keys(grouped).sort((a, b) => {
+        const ia = CATEGORY_ORDER.indexOf(a);
+        const ib = CATEGORY_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+
+      if (categories.length === 0) {
+        container.innerHTML = `
+          <div class="bg-surface border border-borderSubtle rounded-xl p-8 text-center text-sm text-zinc-500">
+            No habits scheduled for this day. Click <strong class="text-zinc-300">Add Habit</strong> to begin.
+          </div>
+        `;
+        return;
+      }
+
+      categories.forEach(cat => {
+        const items = grouped[cat];
+        const catTotal = items.reduce((s, h) => s + (ptsMap[h.id] || 0), 0);
+        const catEarned = items.reduce((s, h) => s + (dayLog[h.id] ? (ptsMap[h.id] || 0) : 0), 0);
+
+        const section = document.createElement('div');
+        section.className = 'bg-surface border border-borderSubtle rounded-xl overflow-hidden';
+
+        section.innerHTML = `
+          <div class="px-4 py-3 bg-canvas/40 border-b border-borderSubtle flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-300">${cat}</h3>
+            <span class="text-xs font-mono ${catEarned === catTotal && catTotal > 0 ? 'text-emerald-400' : 'text-zinc-500'}">
+              ${catEarned} / ${catTotal} pts
+            </span>
+          </div>
+          <div class="divide-y divide-borderSubtle"></div>
+        `;
+
+        const listEl = section.querySelector('.divide-y');
+
+        items.forEach(habit => {
+          const isDone = Boolean(dayLog[habit.id]);
+          const effectivePts = ptsMap[habit.id] || 0;
+          const daysBadge = formatDaysBadge(habit.days);
+          const row = document.createElement('div');
+          row.className = `group px-4 py-3.5 flex items-center justify-between gap-3 transition-colors hover:bg-surfaceHover ${isDone ? 'bg-emerald-500/[0.03]' : ''}`;
+
+          row.innerHTML = `
+            <button type="button" class="flex-1 flex items-start sm:items-center gap-3.5 text-left focus:outline-none toggle-habit-btn">
+              <div class="mt-0.5 sm:mt-0 w-5 h-5 rounded-md border flex-shrink-0 flex items-center justify-center transition-all ${
+                isDone
+                  ? 'bg-emerald-500 border-emerald-500 text-canvas check-pop'
+                  : 'border-zinc-600 bg-canvas group-hover:border-zinc-400'
+              }">
+                ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-medium transition-colors ${isDone ? 'text-zinc-300 line-through decoration-zinc-500/70' : 'text-zinc-100'}">
+                    ${escapeHtml(habit.name)}
+                  </span>
+                  ${daysBadge ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-800/90 text-zinc-400 border border-zinc-700/60">${daysBadge}</span>` : ''}
+                </div>
+                ${habit.description ? `<div class="text-xs text-zinc-500 mt-0.5 truncate sm:whitespace-normal">${escapeHtml(habit.description)}</div>` : ''}
+              </div>
+            </button>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="px-2 py-0.5 rounded-md text-xs font-mono font-medium ${isDone ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-canvas text-zinc-400 border border-borderSubtle'}">
+                +${effectivePts}
+              </span>
+              <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                <button type="button" title="Edit Habit" class="edit-habit-btn p-1.5 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-canvas transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+                <button type="button" title="Delete Habit" class="delete-habit-btn p-1.5 rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-950/30 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          row.querySelector('.toggle-habit-btn').onclick = () => toggleHabit(habit.id);
+          row.querySelector('.edit-habit-btn').onclick = (e) => {
+            e.stopPropagation();
+            openEditModal(habit);
+          };
+          row.querySelector('.delete-habit-btn').onclick = (e) => {
+            e.stopPropagation();
+            deleteHabit(habit.id);
+          };
+
+          listEl.appendChild(row);
+        });
+
+        container.appendChild(section);
+      });
+    }
+
+    function setModalDaysSelection(days) {
+      const targetDays = Array.isArray(days) && days.length > 0 ? days : ALL_DAYS;
+      document.querySelectorAll('#habitDaysSelector input[type="checkbox"]').forEach(cb => {
+        cb.checked = targetDays.includes(Number(cb.value));
+      });
+    }
+
+    function getModalDaysSelection() {
+      const selected = [];
+      document.querySelectorAll('#habitDaysSelector input[type="checkbox"]:checked').forEach(cb => {
+        selected.push(Number(cb.value));
+      });
+      return selected.length > 0 ? selected : [...ALL_DAYS];
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add New Habit';
+      document.getElementById('editHabitId').value = '';
+      document.getElementById('habitNameInput').value = '';
+      document.getElementById('habitDescInput').value = '';
+      document.getElementById('habitCategoryInput').value = 'Recovery & Routine';
+      document.getElementById('habitPointsInput').value = '5';
+      setModalDaysSelection(ALL_DAYS);
+      updateModalProjectedTotal();
+      document.getElementById('habitModal').classList.remove('hidden');
+      document.getElementById('habitModal').classList.add('flex');
+    }
+
+    function openEditModal(habit) {
+      document.getElementById('modalTitle').textContent = 'Edit Habit';
+      document.getElementById('editHabitId').value = habit.id;
+      document.getElementById('habitNameInput').value = habit.name;
+      document.getElementById('habitDescInput').value = habit.description || '';
+      document.getElementById('habitCategoryInput').value = habit.category;
+      document.getElementById('habitPointsInput').value = habit.points;
+      setModalDaysSelection(habit.days || ALL_DAYS);
+      updateModalProjectedTotal();
+      document.getElementById('habitModal').classList.remove('hidden');
+      document.getElementById('habitModal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('habitModal').classList.add('hidden');
+      document.getElementById('habitModal').classList.remove('flex');
+    }
+
+    function updateModalProjectedTotal() {
+      const editId = document.getElementById('editHabitId').value;
+      const newPts = Math.max(0, Number(document.getElementById('habitPointsInput').value) || 0);
+      const selectedDays = getModalDaysSelection();
+      const currentDow = getDayOfWeek(state.selectedDate);
+      const appliesToday = selectedDays.includes(currentDow);
+
+      const baseTotal = getHabitsForDate(state.selectedDate).reduce((sum, h) => sum + (h.id === editId ? 0 : Number(h.points || 0)), 0);
+      const rawProjected = baseTotal + (appliesToday ? newPts : 0);
+      const el = document.getElementById('modalProjectedTotal');
+      document.getElementById('modalPreviewLabel').textContent = 'Auto-scaled to 100 pts (raw weight):';
+      el.textContent = `${rawProjected} w → 100 pts`;
+      el.className = 'font-semibold text-emerald-400';
+    }
+
+    function deleteHabit(habitId) {
+      state.habits = state.habits.filter(h => h.id !== habitId);
+      saveState();
+      renderAll();
+      showToast('Habit removed');
+    }
+
+    function rebalanceTo100() {
+      const scheduled = getHabitsForDate(state.selectedDate);
+      const total = getTotalPossiblePoints(state.selectedDate);
+      if (scheduled.length === 0 || total === 0) return;
+
+      // Proportionally scale only the habits scheduled for the selected day
+      let running = 0;
+      scheduled.forEach(h => {
+        const scaled = Math.max(1, Math.round((h.points / total) * 100));
+        h.points = scaled;
+        running += scaled;
+      });
+      const diff = 100 - running;
+      if (diff !== 0) {
+        const largest = scheduled.reduce((a, b) => (a.points >= b.points ? a : b));
+        largest.points = Math.max(1, largest.points + diff);
+      }
+      saveState();
+      renderAll();
+      showToast('Scheduled habits rebalanced to 100 pts');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************************
+     * Actions & Event Handlers
+     *************************************************************************/
+    function toggleHabit(habitId) {
+      if (!state.logs[state.selectedDate]) {
+        state.logs[state.selectedDate] = {};
+      }
+      const current = Boolean(state.logs[state.selectedDate][habitId]);
+      state.logs[state.selectedDate][habitId] = !current;
+      saveState();
+      renderAll();
+    }
+
+    // Wire up DOM events
+    document.getElementById('prevDayBtn').onclick = () => {
+      state.selectedDate = shiftDate(state.selectedDate, -1);
+      renderAll();
+    };
+    document.getElementById('nextDayBtn').onclick = () => {
+      state.selectedDate = shiftDate(state.selectedDate, 1);
+      renderAll();
+    };
+    document.getElementById('todayBtn').onclick = () => {
+      state.selectedDate = getLocalDateString(new Date());
+      renderAll();
+    };
+
+    document.getElementById('openAddModalBtn').onclick = openAddModal;
+    document.getElementById('closeModalBtn').onclick = closeModal;
+    document.getElementById('cancelModalBtn').onclick = closeModal;
+    document.getElementById('habitPointsInput').addEventListener('input', updateModalProjectedTotal);
+    document.querySelectorAll('#habitDaysSelector input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', updateModalProjectedTotal);
+    });
+    document.getElementById('rebalanceBtn').onclick = rebalanceTo100;
+
+    document.getElementById('habitForm').onsubmit = (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editHabitId').value;
+      const name = document.getElementById('habitNameInput').value.trim();
+      const description = document.getElementById('habitDescInput').value.trim();
+      const category = document.getElementById('habitCategoryInput').value;
+      const points = Math.max(1, Math.min(100, Number(document.getElementById('habitPointsInput').value) || 5));
+      const days = getModalDaysSelection();
+
+      if (!name) return;
+
+      if (editId) {
+        const target = state.habits.find(h => h.id === editId);
+        if (target) {
+          target.name = name;
+          target.description = description;
+          target.category = category;
+          target.points = points;
+          target.days = days;
+        }
+        showToast('Habit updated');
+      } else {
+        state.habits.push({
+          id: 'h-' + Date.now().toString(36),
+          name,
+          description,
+          category,
+          points,
+          days
+        });
+        showToast('Habit added');
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+    };
+
+    document.getElementById('resetTodayBtn').onclick = () => {
+      if (state.logs[state.selectedDate]) {
+        delete state.logs[state.selectedDate];
+        saveState();
+        renderAll();
+        showToast(`Reset ${formatDisplayDate(state.selectedDate)}`);
+      }
+    };
+
+    document.getElementById('exportBtn').onclick = () => {
+      const dataStr = JSON.stringify({ habits: state.habits, logs: state.logs }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily100-backup-${getLocalDateString(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported');
+    };
+
+    document.getElementById('importInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.habits) && typeof parsed.logs === 'object') {
+            state.habits = parsed.habits;
+            state.logs = parsed.logs;
+            saveState();
+            renderAll();
+            showToast('Backup imported successfully');
+          } else {
+            showToast('Invalid JSON backup format');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    // Close modal on backdrop click
+    document.getElementById('habitModal').addEventListener('click', (e) => {
+      if (e.target.id === 'habitModal') closeModal();
+    });
+
+    // Boot
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
